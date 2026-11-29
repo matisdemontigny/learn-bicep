@@ -1,0 +1,33 @@
+param location string = resourceGroup().location
+
+@minLength(2)
+@maxLength(60)
+param appServiceAppName string
+
+@allowed([
+  'prod'
+  'dev'
+])
+param environmentType string
+
+var appServicePlanName = 'toy-product-launch-plan'
+var appServicePlanSkuName = (environmentType == 'prod') ? 'P2v3' : 'F1'
+
+resource appServicePlan 'Microsoft.Web/serverfarms@2025-03-01' = {
+    name: appServicePlanName
+    location: location
+    sku: {
+        name: appServicePlanSkuName
+    }
+}
+
+resource appServiceApp 'Microsoft.Web/sites@2025-03-01' = {
+    name: appServiceAppName
+    location: location
+    properties: {
+        serverFarmId: appServicePlan.id
+        httpsOnly: true
+    }
+}
+
+output appServiceAppHostName string = appServiceApp.properties.defaultHostName
